@@ -75,12 +75,22 @@ GitHub Pages отдаёт статику по URL: `https://user.github.io/portf
 В `src/app/[lang]/layout.tsx`:
 
 ```typescript
-export async function generateStaticParams() {
-    return [{ lang: 'en' }, { lang: 'ru' }, { lang: 'be' }];
+export function generateStaticParams() {
+    return LOCALES.map((lang) => ({ lang }));
 }
+
+export const dynamicParams = false; // неизвестный язык → 404
 ```
 
-Это единственное место, где перечисляются поддерживаемые языки. Добавление языка = добавление записи в массив + перевод словарей/контента.
+`LOCALES` — единственный источник списка языков (`src/lib/i18n.ts`), выводится из ключей объекта `dictionaries`, чтобы список маршрутов и загрузчики словарей не разъехались. Добавление языка = лоадер в `dictionaries` + JSON-словарь + перевод контента.
+
+---
+
+# Корневой URL
+
+Корень сайта на GitHub Pages — `/portfolio/`. Маршрута `/` в App Router нет (всё живёт под `[lang]`), поэтому `public/index.html` содержит meta-refresh на относительный `en/`: в dev это `/` → `/en/`, в проде `/portfolio/` → `/portfolio/en/`.
+
+Альтернатива «EN в корне (`/`), RU/BE под префиксом» рассмотрена и отклонена: понадобилось бы второе дерево роутов (корневой layout + корневой `page.tsx`) и зеркало каждой будущей страницы, а `generateStaticParams` пришлось бы сокращать до не-дефолтных языков.
 
 ---
 
@@ -88,7 +98,7 @@ export async function generateStaticParams() {
 
 | Слой              | Путь                                    | Что хранит                                             | Перевод нужен?                                        |
 | ----------------- | --------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
-| **Dictionaries**  | `src/dictionaries/{en,ru,be}.json`      | UI текст: кнопки, навигация, заголовки, aria-labels    | **Да**, 1-к-1                                         |
+| **Dictionaries**  | `src/dictionaries/{en,ru}.json`         | UI текст: кнопки, навигация, заголовки, aria-labels    | **Да**, 1-к-1                                         |
 | **Data (TS)**     | `src/data/*.ts`                         | Плоские структуры: skills, experience, socials, config | **Нет** (названия технологий, даты, ссылки одинаковы) |
 | **Content (MDX)** | `src/content/{en,ru,be}/projects/*.mdx` | Полноценные статьи-кейсы проектов                      | **Да**, полный перевод                                |
 
@@ -108,27 +118,29 @@ export async function generateStaticParams() {
 const dictionaries = {
     en: () => import('@/dictionaries/en.json').then((m) => m.default),
     ru: () => import('@/dictionaries/ru.json').then((m) => m.default),
-    be: () => import('@/dictionaries/be.json').then((m) => m.default),
 };
 
-export const getDictionary = async (lang: string) => {
-    const load = dictionaries[lang as keyof typeof dictionaries] || dictionaries.en;
-    return load();
-};
+type Locale = keyof typeof dictionaries;
+
+export const LOCALES = Object.keys(dictionaries) as Locale[];
+
+export const hasLocale = (lang: string): lang is Locale => lang in dictionaries;
+
+export const getDictionary = (locale: Locale) => dictionaries[locale]();
 ```
 
-В Server Component (layout/page): `const dict = await getDictionary(lang);` — типизированный доступ `dict.hero.title`.
+В Server Component (layout/page): `const dict = await getDictionary(lang);` — типизированный доступ `dict.home.title`. Неизвестная локаль отсекается `hasLocale` + `notFound()` (и `dynamicParams = false` на уровне маршрута); фолбэка на `en` нет намеренно — лучше 404, чем молча чужой язык.
 
 ---
 
 # Переключатель языка (LanguageSwitcher)
 
-Компонент `src/components/layout/lang-switcher.tsx`:
+Компонент `src/components/language-switcher.tsx`:
 
-- Клиентский (`"use client"`)
-- Использует `usePathname`, `useRouter` из `next/navigation`
-- Меню: флаги/названия языков → клик → `router.push(newPath)` + `router.refresh()`
-- Сохраняет выбор в `localStorage` (опционально) для восстановления при следующем визите.
+- Клиентский (`"use client"`), дропдаун с иконкой Globe (`lucide-react`), `role="menu"` / `menuitemradio`.
+- Текущий язык приходит пропом из серверной страницы; `usePathname` даёт путь без `basePath` (Next app-router обрезает префикс), первый сегмент заменяется на целевой.
+- Навигация через `next/link` (prefetch и `basePath` из коробки).
+- Закрытие по клику вне меню и по `Escape`; выбор в `localStorage` не сохраняется — язык уже в URL.
 
 ---
 
@@ -197,7 +209,8 @@ export async function generateMetadata({ params }: { params: { lang: string } })
 # Связанные концепты
 
 - [Portfolio Architecture](/architecture/portfolio-architecture.md) — общая архитектура с i18n
-- [Phase 3 i18n Core](/phases/phase-3-i18n-core.md) — план реализации (планируется)
+- [Phase 3 i18n Core](/phases/phase-3-i18n-core.md) — реализация (PR #13)
+- [Phase 3 — рабочая заметка](/work/2026-12-18-phase-3-i18n-core.md) — сессия реализации
 
 [^multilingual-note]: Мультиязычность (raw notes)
 
