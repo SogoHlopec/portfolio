@@ -2,6 +2,7 @@
 
 ## 2026-12-18
 
+- **Рабочая заметка**: [Agent permissions, public repo guard, ponytail 5.4.0](/work/2026-12-18-agent-permissions-public-repo.md) — агент спрашивает разрешение перед `git commit`/`git push`/`gh pr create|edit` (правило в `AGENTS.md` + `permissions` в `.opencode/opencode.json`, merge запрещён), `/ponytail-review` вынесен из `create-pr` в отдельный шаг до PR, добавлено правило защиты публичного репозитория (`AGENTS.md`, `/okf-note`, `create-pr`), ponytail обновлён 5.3.3 → 5.4.0; в `git-flow.md` цикл и branch protection приведены к реальности.
 - **Phase 3 — i18n Core**: добавлен концепт [Phase 3 — Internationalization (i18n) Core](/phases/phase-3-i18n-core.md) — динамический сегмент `[lang]` для статического экспорта (`en`/`ru`), `generateStaticParams` + `dynamicParams = false`, JSON-словари с ленивым импортом и единым `LOCALES`, `LanguageSwitcher`, корневой redirect через `public/index.html`.
 - **Рабочая заметка**: [Phase 3 — i18n Core](/work/2026-12-18-phase-3-i18n-core.md) — сессия реализации в ветке `feature/i18n-core`, сборка в [PR #13](https://github.com/SogoHlopec/portfolio/pull/13); мерж выполняет владелец.
 - **Обновление**: [Multilingual Strategy (i18n)](/process/multilingual-strategy.md) — реализованный загрузчик словарей, `LOCALES` как единый источник, корневой redirect; [Portfolio Architecture](/architecture/portfolio-architecture.md) — актуальные пути и структура `[lang]`; индексы `phases/` и `work/` дополнены.

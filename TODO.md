@@ -36,10 +36,10 @@
 
 ## Phase 3: Internationalization (i18n) Core
 
-- [ ] feat(i18n): restructure app directory to use [lang] dynamic route
-- [ ] feat(i18n): implement generateStaticParams to pre-build en and ru routes
-- [ ] feat(i18n): create dictionaries (en.json, ru.json) and fetcher utility
-- [ ] feat(ui): create LanguageSwitcher component
+- [x] feat(i18n): restructure app directory to use [lang] dynamic route
+- [x] feat(i18n): implement generateStaticParams to pre-build en and ru routes
+- [x] feat(i18n): create dictionaries (en.json, ru.json) and fetcher utility
+- [x] feat(ui): create LanguageSwitcher component
 
 ---
 

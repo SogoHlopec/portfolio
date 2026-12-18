@@ -35,6 +35,13 @@ lists, footnote definitions, `log.md` entries, descriptions in `index.md` —
 in Russian. Keep YAML frontmatter keys and values (`type`, `title`,
 `description`, `tags`, `sources[].title`, actor ids) in English.
 
+Public repository rule: `docs/knowledge/` is committed to a public repository.
+Never write secrets, tokens, keys, passwords, `.env` values, local absolute
+paths (`/home/...`, `/Users/...`, `C:\...`), usernames/hostnames or other
+personal or internal data into notes, frontmatter or `sources`. Use only
+repo-relative paths, commit hashes and public links. Check the note before
+finishing; if sensitive data is found, stop and tell the user.
+
 1. If `docs/knowledge/index.md` does not exist yet, scaffold the bundle first:
     ```
     uv run .opencode/skills/okf/scripts/okf_init.py docs/knowledge --title "Portfolio"
