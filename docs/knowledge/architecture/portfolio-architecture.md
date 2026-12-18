@@ -70,7 +70,7 @@ assetPrefix: isProd ? '/portfolio/' : '';
 
 ```
 src/app/[lang]/
-├── layout.tsx       // generateStaticParams → ['en','ru','be']
+├── layout.tsx       // generateStaticParams → ['en','ru'] (be — позже)
 ├── page.tsx         // главная
 ├── projects/
 │   ├── page.tsx     // список
@@ -78,7 +78,7 @@ src/app/[lang]/
 └── roadmap/page.tsx
 ```
 
-`generateStaticParams` в `[lang]/layout.tsx` возвращает массив языков — Next.js при билде создаёт физические папки `out/en/`, `out/ru/`, `out/be/`.
+`generateStaticParams` в `[lang]/layout.tsx` возвращает языки из `LOCALES` (`src/lib/i18n.ts`) — Next.js при билде создаёт физические папки `out/en/`, `out/ru/` (`be` — после 1.0). Корень `/` в проде редиректит на `en/` через meta-refresh в `public/index.html`; `dynamicParams = false` отдаёт 404 на неизвестный язык.
 
 Словари интерфейса: `src/dictionaries/{en,ru,be}.json` (кнопки, навигация, заголовки).
 Сложный контент (кейсы): `src/content/{en,ru,be}/projects/*.mdx`.
@@ -98,8 +98,8 @@ src/app/[lang]/
 
 # Темная тема
 
-- Библиотека `next-themes` + клиентский `ThemeProvider` (`src/components/providers/theme-provider.tsx`).
-- В `RootLayout` (`src/app/layout.tsx`): `suppressHydrationWarning` на `<html>`, `attribute="class"`, `defaultTheme="system"`, `disableTransitionOnChange`.
+- Библиотека `next-themes` + клиентский `ThemeProvider` (`src/components/theme-provider.tsx`).
+- В `RootLayout` (`src/app/[lang]/layout.tsx`): `suppressHydrationWarning` на `<html>`, `attribute="class"`, `defaultTheme="system"`, `disableTransitionOnChange`.
 - Переключатель: `ThemeToggle` (`src/components/theme-toggle.tsx`) — использует `useSyncExternalStore` (React 19) для избежания каскадных рендеров.
 
 ---
@@ -137,7 +137,7 @@ portfolio/
 │   │   ├── layout/           # Header, Footer, ThemeToggle, LangSwitcher
 │   │   ├── sections/         # HeroSection, ExperienceTimeline, TopProjects
 │   │   ├── mdx/              # CustomLink, CodeBlock для MDX
-│   │   └── providers/        # ThemeProvider
+│   │   ├── theme-provider.tsx, theme-toggle.tsx, language-switcher.tsx
 │   ├── content/              # MDX по языкам
 │   │   ├── en/projects/*.mdx
 │   │   ├── ru/projects/*.mdx
@@ -145,7 +145,7 @@ portfolio/
 │   ├── data/                 # TypeScript arrays
 │   │   ├── config.ts, socials.ts, skills.ts, experience.ts
 │   ├── dictionaries/         # JSON словари UI
-│   │   ├── en.json, ru.json, be.json
+│   │   ├── en.json, ru.json (be — позже)
 │   └── lib/                  # utils.ts, i18n.ts, mdx.ts
 ├── .eslintrc.json
 ├── components.json           # shadcn config
@@ -166,6 +166,6 @@ portfolio/
 
 # Решение о белорусском языке
 
-Архитектура заложена под 3 языка (`generateStaticParams` возвращает 3 записи), но для релиза 1.0 делаются только EN и RU. BE добавится отдельным PR в Phase 2. Это не усложняет архитектуру, но экономит время на переводе.
+Архитектура заложена под N языков (`LOCALES` + `[lang]`), но для релиза 1.0 сделаны только EN и RU. BE добавится отдельным PR после релиза 1.0. Это не усложняет архитектуру, но экономит время на переводе.
 
 [^arch-note]: Архитектура - PORTFOLIO (raw notes)

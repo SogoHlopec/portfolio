@@ -338,7 +338,7 @@ export default function RootLayout({ children }) {
 # Связанные концепты
 
 - [Portfolio Architecture](/architecture/portfolio-architecture.md) — где это используется
-- [Phase 3 i18n](/phases/phase-3-i18n-core.md) — следующая фаза (планируется)
+- [Phase 3 i18n](/phases/phase-3-i18n-core.md) — следующая фаза (реализована, PR #13)
 
 [^phase2-theme-provider]: ThemeProvider с next-themes (raw notes)
 

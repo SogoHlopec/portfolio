@@ -1,5 +1,11 @@
 # Журнал изменений
 
+## 2026-12-18
+
+- **Phase 3 — i18n Core**: добавлен концепт [Phase 3 — Internationalization (i18n) Core](/phases/phase-3-i18n-core.md) — динамический сегмент `[lang]` для статического экспорта (`en`/`ru`), `generateStaticParams` + `dynamicParams = false`, JSON-словари с ленивым импортом и единым `LOCALES`, `LanguageSwitcher`, корневой redirect через `public/index.html`.
+- **Рабочая заметка**: [Phase 3 — i18n Core](/work/2026-12-18-phase-3-i18n-core.md) — сессия реализации в ветке `feature/i18n-core`, сборка в [PR #13](https://github.com/SogoHlopec/portfolio/pull/13); мерж выполняет владелец.
+- **Обновление**: [Multilingual Strategy (i18n)](/process/multilingual-strategy.md) — реализованный загрузчик словарей, `LOCALES` как единый источник, корневой redirect; [Portfolio Architecture](/architecture/portfolio-architecture.md) — актуальные пути и структура `[lang]`; индексы `phases/` и `work/` дополнены.
+
 ## 2026-11-08
 
 - **Рабочая заметка**: сессия удаления CodeRabbit и перехода на ревью агентом записана в [Удаление CodeRabbit, ревью агентом ponytail](/work/2026-11-08-coderabbit-removal-ponytail.md) — конфиг удалён, GitHub App uninstalled владельцем, ponytail запинан в `.opencode/opencode.json` (`/ponytail-review` как гейт), добавлен проектный скилл `/create-pr`. Всё собрано в [PR #12](https://github.com/SogoHlopec/portfolio/pull/12); мерж выполняет владелец.
