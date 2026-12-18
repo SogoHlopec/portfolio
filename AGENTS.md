@@ -39,6 +39,22 @@ Next.js 16 (App Router) + React 19 + TypeScript 5.9 + Tailwind CSS v4 portfolio 
 - Keep the bundle in sync after code changes: record work notes via the `/okf-note` command, check conformance with the `validate` skill.
 - Full git workflow (branch types, PRs, agent review via ponytail) is documented in `docs/knowledge/process/git-flow.md`.
 
+## Git permissions
+
+- **Never** run `git commit`, `git push`, `gh pr create`, `gh pr edit` or `gh pr merge` without the user's explicit permission for that action. The agent never merges a PR — merge is always the user's.
+- When work is done, report what is done and what remains, print the exact commit/push commands, and ask before running them.
+- `/ponytail-review` is a separate step the user runs (or asks you to run) before creating a PR; `/create-pr` only opens the PR and does not chain review.
+
+## Public repository
+
+The repository is **public**. Never put critical or private information into commits, code, docs, OKF notes, commit messages or PR title/body:
+
+- secrets, tokens, keys, passwords, `.env` files and environment variable values;
+- local absolute paths (`/home/...`, `/Users/...`, `C:\...`), usernames, hostnames and other personal data;
+- internal URLs/configs or anything not meant for the public.
+
+Before preparing a commit or PR, check the diff and text for such data; if found, stop and tell the user.
+
 ## Conventions
 
 - Conventional Commits: `feat(scope):`, `fix(scope):`, `chore(scope):`, `docs:` (see git log).

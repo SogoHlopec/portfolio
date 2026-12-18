@@ -31,7 +31,7 @@ sources:
 
 # Обзор
 
-Документированный и применяемый в проекте Git workflow: защищённая ветка `main`, feature-ветки для всей работы, Conventional Commits, обязательные Pull Requests с AI-ревью.
+Документированный и применяемый в проекте Git workflow: защищённая ветка `main`, feature-ветки для всей работы, Conventional Commits, Pull Requests с отдельным шагом ревью (ponytail) до создания PR и разрешением пользователя на коммит/пуш.
 
 ---
 
@@ -79,25 +79,29 @@ sources:
     git checkout -b feature/имя-задачи
     ```
 
-2. **Работать**: писать код, делать атомарные коммиты (Husky проверяет линтер/преттиер на каждом).
+2. **Работать**: писать код, запускать проверки — `npm run lint`, `npm run build`; если затронут `docs/knowledge/**`, ещё OKF validate.
 
-3. **Запушить ветку**:
+3. **Ревью до PR**: запустить `/ponytail-review` на изменениях ветки/рабочем дереве. Это **отдельный шаг**, не часть `/create-pr`: исправить Must fix, обсудить Should fix с пользователем.
+
+4. **Коммит**: агент делает `git commit` только с явного разрешения пользователя (правило в `AGENTS.md`, «Git permissions»); пользователь может коммитить сам. Перед коммитом проверить дифф на секреты и локальные пути — репозиторий публичный.
+
+5. **Пуш ветки**: только с явного разрешения пользователя:
 
     ```bash
-    git push origin feature/имя-задачи
+    git push -u origin feature/имя-задачи
     ```
 
-4. **Открыть Pull Request** на GitHub: `feature/*` → `main` (удобнее — скиллом `/create-pr`).
+6. **Открыть Pull Request** на GitHub: `feature/*` → `main` скиллом `/create-pr`.
+    - Скилл сам ревью не запускает, без разрешения не пушит и никогда не мержит.
     - Описать PR: что сделано, скриншоты, проверено ли на мобильной.
-    - Запустить ревью агентом: `/ponytail-review` (дифф ветки или ссылка на PR). Плагин ponytail подключён в `.opencode/opencode.json`.
 
-5. **Self-review**: просмотреть свои же изменения во вкладке _Files changed_.
+7. **Self-review**: просмотреть свои же изменения во вкладке _Files changed_.
 
-6. **Исправить замечания** (если есть) → новые коммиты в ту же ветку → пуш → повторить `/ponytail-review`.
+8. **Исправить замечания** (если есть) → при существенных правках повторить `/ponytail-review` → коммит и пуш с разрешения пользователя → PR обновится.
 
-7. **Merge**: _Squash and merge_ (история чистая, один коммит на PR).
+9. **Merge**: _Squash and merge_ — всегда делает пользователь лично, не агент.
 
-8. **Удалить ветку** на GitHub и локально:
+10. **Удалить ветку** на GitHub и локально (по предложению агента и с разрешения пользователя):
     ```bash
     git checkout main && git pull origin main
     git branch -d feature/имя-задачи
@@ -107,24 +111,24 @@ sources:
 
 # Защита ветки `main` (Branch Protection Rules)
 
-Настроено в GitHub Settings → Branches → `main`:
+Проверено через `gh api` 2026-12-18 (GitHub Settings → Branches → `main`):
 
-- ✅ Require a pull request before merging
-- ✅ Require approvals (1)
-- ✅ Dismiss stale PR approvals when new commits are pushed
-- ✅ Require status checks to pass before merging (CI: build, lint, typecheck)
-- ✅ Require branches to be up to date before merging
-- ✅ Do not allow bypassing the above settings
+- ✅ Require a pull request before merging (обязательных approvals — 0, self-merge разрешён)
+- ❌ Required status checks — не настроены (CI появится в Phase 8)
+- ✅ Force pushes и удаление ветки запрещены
+- ✅ Правила применяются и к администраторам (`enforce_admins`)
 
-**Результат**: Прямой пуш в `main` невозможен. Любой код проходит PR + CI + ревью агентом.
+**Результат**: Прямой пуш в `main` невозможен. Код попадает в `main` только через PR; ревью (`/ponytail-review`) и self-review — обязательные шаги процесса, но технически на GitHub они не принуждаются, пока нет CI.
 
 ---
 
 # Agent review (ponytail)
 
-- Подключён как OpenCode-плагин в `.opencode/opencode.json` (ключ `plugins`, точная версия запинана), файл коммитится — плагин подтянется автоматически при старте opencode.
-- Ревью по запросу: `/ponytail-review` — читает дифф **и** связанный код (callers, тесты, потоки данных), а не только изменённые строки. Находит баги, security, гонки/нагрузку, недостающие тесты, медленные пути и лишний код. Отчёт без правок кода: _Must fix / Should fix / Nice to have_ + `Verdict: Ship.` или `Verdict: fix 1 and 3 first.`
+- Подключён как OpenCode-плагин в `.opencode/opencode.json` (ключ `plugins`, точная версия запинана — 5.4.0), файл коммитится — плагин подтянется автоматически при старте opencode.
+- Ревью по запросу: `/ponytail-review` — читает дифф **и** связанный код (callers, тесты, потоки данных), а не только изменённые строки. Находит баги, security, гонки/нагрузку, недостающие тесты, медленные пути и лишний код. Отчёт без правок кода: _Must fix / Should fix / Nice to have_ + `Verdict: Ship.` или `Verdict: fix 1 and 3 first.` Запускается вручную и отдельно от `/create-pr` — до создания PR (или в любой момент).
 - Сопутствующие команды: `/ponytail-audit` (аудит всего репозитория, ранжированный), `/ponytail-debt` (реестр `shortcut:` комментариев), `/ponytail-help`.
+- В 5.4.0 появилась `/ponytail-task-to-pr` (сама делает ветку, коммит, пуш, PR и раунды ревью) — в нашем процессе не используется: она противоречит разделению ревью/PR и правилу спрашивать перед коммитом и пушем.
+- Технический предохранитель: в `.opencode/opencode.json` (`permissions`) OpenCode спрашивает перед `git commit`, `git push`, `gh pr create/edit` и запрещает `gh pr merge`; основное правило — в `AGENTS.md`.
 - Плагин также инжектирует always-on ruleset («ленивый сеньор»: меньше лишнего кода) каждый ход и в субагентов. Уровень по умолчанию — `full`; переключается `/ponytail lite|full|ultra|off` (`off` отключает ruleset, команды работают). Машинный дефолт: `PONYTAIL_DEFAULT_MODE` или `~/.config/ponytail/config.json`.
 - **Правило**: не слепо применять замечания агента — те же требования, что были к CodeRabbit: если агент ошибается (как бот с Radix UI unified package) — аргументированно отклонить и зафиксировать почему.
 
