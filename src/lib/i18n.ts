@@ -3,7 +3,9 @@ const dictionaries = {
     ru: () => import('@/dictionaries/ru.json').then((m) => m.default),
 };
 
-export type Locale = keyof typeof dictionaries;
+type Locale = keyof typeof dictionaries;
+
+export const LOCALES = Object.keys(dictionaries) as Locale[];
 
 export const hasLocale = (lang: string): lang is Locale => lang in dictionaries;
 

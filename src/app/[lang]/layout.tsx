@@ -3,7 +3,7 @@ import { fontSans, fontMono } from '@/lib/fonts';
 import { cn } from '@/lib/utils';
 import '../globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
-import { hasLocale } from '@/lib/i18n';
+import { hasLocale, LOCALES } from '@/lib/i18n';
 import { notFound } from 'next/navigation';
 
 export const metadata: Metadata = {
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export function generateStaticParams() {
-    return [{ lang: 'en' }, { lang: 'ru' }];
+    return LOCALES.map((lang) => ({ lang }));
 }
 
 export const dynamicParams = false;
